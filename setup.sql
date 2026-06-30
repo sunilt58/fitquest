@@ -3,6 +3,7 @@
 -- phpMyAdmin → fitquest_db → SQL タブに貼り付けて実行
 -- =============================================
 
+------------------Users-----------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     name       VARCHAR(100) NOT NULL,
@@ -13,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-----------------Workouts-----------------------------------------------------
 CREATE TABLE IF NOT EXISTS workouts (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     user_id    INT DEFAULT NULL,
@@ -24,6 +26,7 @@ CREATE TABLE IF NOT EXISTS workouts (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-----------------AI Reports----------------------------------------------------
 CREATE TABLE IF NOT EXISTS ai_reports (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     user_id     INT DEFAULT NULL,
