@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/GeminiService.php';
+require_once __DIR__ . '/OpenAIService.php';
 
 header('Content-Type: application/json');
 
@@ -42,7 +42,7 @@ $prompt = "あなたはFitQuestというフィットネスアプリ内のAIコ�
         . $context
         . "\nユーザーの質問: " . $message;
 
-$reply = callGemini($prompt);
+$reply = callOpenAI($prompt);
 
 echo json_encode(['reply' => $reply]);
 exit;

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/GeminiService.php';
+require_once __DIR__ . '/OpenAIService.php';
 requireLogin();
 
 $uid  = currentUser()['id'];
@@ -33,7 +33,7 @@ $prompt = "Here is my workout log for this week:\n\n"
         . "Be encouraging and fun. Give me a fantasy warrior title based on my performance. "
         . "Write it like a chapter in an epic quest story.";
 
-$reportText = callGemini($prompt);
+$reportText = callOpenAI($prompt);
 $weekStart  = date('Y-m-d', strtotime('monday this week'));
 
 $stmt = $pdo->prepare(
