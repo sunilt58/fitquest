@@ -1,8 +1,9 @@
 <?php
 function callGemini($prompt) {
-    $apiKey = 'YOUR_GEMINI_API_KEY_HERE';
-    $url    = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=' . $apiKey;
-
+    $secretsFile = __DIR__ . '/../config/secrets.php';
+    $secrets = file_exists($secretsFile) ? require $secretsFile : [];
+    $apiKey  = getenv('GEMINI_API_KEY') ?: ($secrets['GEMINI_API_KEY'] ?? '');
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . $apiKey;
     $data = ['contents' => [['parts' => [['text' => $prompt]]]]];
 
     $ch = curl_init($url);
