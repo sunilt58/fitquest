@@ -1,6 +1,6 @@
 <?php
 $streak = 0;
-
+date_default_timezone_set('Asia/Tokyo');
 if (isLoggedIn()) {
     $uid  = currentUser()['id'];
     $stmt = $pdo->prepare("SELECT DISTINCT date FROM workouts WHERE user_id = :uid ORDER BY date DESC");
@@ -26,3 +26,4 @@ if (isLoggedIn()) {
         }
     }
 }
+?>
