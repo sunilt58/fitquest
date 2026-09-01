@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ':id' => $id,
         ':uid' => $uid,
     ]);
-    header('Location: /fitquest/workout/');
+    header('Location: /fitquest/workout/history.php');
     exit;
 }
 
@@ -29,7 +29,7 @@ $stmt = $pdo->prepare("SELECT * FROM workouts WHERE id = :id AND user_id = :uid"
 $stmt->execute([':id' => $id, ':uid' => $uid]);
 $w = $stmt->fetch();
 if (!$w) {
-    header('Location: /fitquest/workout/');
+    header('Location: /fitquest/workout/history.php');
     exit;
 }
 ?>

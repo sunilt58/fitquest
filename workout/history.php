@@ -65,31 +65,30 @@ if ($topExName) {
 }
 
 // 3. カテゴリー別トレーニング割合
-$catMap = [
-    'ベンチプレス' => '胸', 'インクラインベンチプレス' => '胸', '腕立て伏せ' => '胸', 'ダンベルフライ' => '胸',
-    'Bench Press' => '胸', 'Incline Bench Press' => '胸', 'Push-up' => '胸', 'Dumbbell Fly' => '胸',
-    'ショルダープレス' => '肩', 'サイドレイズ' => '肩', 'アーノルドプレス' => '肩',
-    'Shoulder Press' => '肩', 'Side Raise' => '肩', 'Arnold Press' => '肩',
-    '懸垂' => '背中', 'ラットプルダウン' => '背中', 'デッドリフト' => '背中', 'ベントオーバーロウ' => '背中',
-    'Pull-up' => '背中', 'Lat Pulldown' => '背中', 'Deadlift' => '背中', 'Bent-over Row' => '背中',
-    'プランク' => '腹', '腹筋' => '腹', 'レッグレイズ' => '腹', 'クランチ' => '腹',
-    'Plank' => '腹', 'Sit-up' => '腹', 'Leg Raise' => '腹', 'Crunch' => '腹',
-    'バーベルカール' => '腕', 'トライセプスエクステンション' => '腕', 'ハンマーカール' => '腕',
-    'Barbell Curl' => '腕', 'Triceps Extension' => '腕', 'Hammer Curl' => '腕',
-    'スクワット' => '足', 'レッグプレス' => '足', 'ランジ' => '足', 'カーフレイズ' => '足',
-    'Squat' => '足', 'Leg Press' => '足', 'Lunge' => '足', 'Calf Raise' => '足',
-    'ランニング' => '有酸素', 'サイクリング' => '有酸素', '縄跳び' => '有酸素', '水泳' => '有酸素',
-    'Running' => '有酸素', 'Cycling' => '有酸素', 'Jump Rope' => '有酸素', 'Swimming' => '有酸素',
-];
+// exerciseCategories lists categories in the same order (chest, shoulders,
+// back, abs, arms, legs, cardio, other) for every language, so build a
+// language-agnostic exercise-name -> category-slug map from it.
+$catSlugs = ['chest', 'shoulders', 'back', 'abs', 'arms', 'legs', 'cardio', 'other'];
+$catMap = [];
+foreach ($exerciseCategories as $langCats) {
+    $i = 0;
+    foreach ($langCats as $catData) {
+        $slug = $catSlugs[$i] ?? 'other';
+        foreach ($catData['items'] as $item) {
+            $catMap[$item] = $slug;
+        }
+        $i++;
+    }
+}
 
 $catCounts = [];
 foreach ($workouts as $w) {
-    $cat = $catMap[$w['exercise']] ?? 'その他';
-    $catCounts[$cat] = ($catCounts[$cat] ?? 0) + 1;
+    $slug = $catMap[$w['exercise']] ?? 'other';
+    $catCounts[$slug] = ($catCounts[$slug] ?? 0) + 1;
 }
 arsort($catCounts);
 
-$pieLabels = array_keys($catCounts);
+$pieLabels = array_map(fn($slug) => t('cat_' . $slug), array_keys($catCounts));
 $pieData   = array_values($catCounts);
 
 // サマリー数値
@@ -136,16 +135,16 @@ $bestStreak += 1;
     <!-- サマリーカード -->
     <div class="stats-row">
         <div class="stat-card">
-            <span class="stat-label">Total workouts</span>
+            <span class="stat-label"><?php echo t('stat_total_workouts'); ?></span>
             <span class="stat-value"><?php echo $totalWorkouts; ?></span>
         </div>
         <div class="stat-card">
-            <span class="stat-label">This week</span>
+            <span class="stat-label"><?php echo t('stat_this_week'); ?></span>
             <span class="stat-value"><?php echo $thisWeekCount; ?></span>
         </div>
         <div class="stat-card">
-            <span class="stat-label">Best streak</span>
-            <span class="stat-value"><?php echo $bestStreak; ?> days</span>
+            <span class="stat-label"><?php echo t('stat_best_streak'); ?></span>
+            <span class="stat-value"><?php echo $bestStreak; ?> <?php echo t('stat_days_suffix'); ?></span>
         </div>
     </div>
 
@@ -154,7 +153,7 @@ $bestStreak += 1;
     <div class="card">
 
         <!-- 1. 週ごとのトレーニング回数 -->
-        <h3 class="chart-title">Weekly workout frequency</h3>
+        <h3 class="chart-title"><?php echo t('chart_weekly_freq'); ?></h3>
         <div class="chart-wrap">
             <canvas id="freqChart" role="img"
                 aria-label="Bar chart showing weekly workout count">
@@ -164,7 +163,7 @@ $bestStreak += 1;
         <?php if (!empty($weightData) && $topExName): ?>
         <!-- 2. 重量推移 -->
         <h3 class="chart-title" style="margin-top:28px;">
-            Weight progress — <?php echo htmlspecialchars($topExName); ?> (kg)
+            <?php echo t('chart_weight_progress'); ?> — <?php echo htmlspecialchars($topExName); ?> (kg)
         </h3>
         <div class="chart-wrap">
             <canvas id="weightChart" role="img"
@@ -175,7 +174,7 @@ $bestStreak += 1;
 
         <?php if (!empty($pieLabels)): ?>
         <!-- 3. 部位別割合 -->
-        <h3 class="chart-title" style="margin-top:28px;">Body part distribution</h3>
+        <h3 class="chart-title" style="margin-top:28px;"><?php echo t('chart_body_distribution'); ?></h3>
         <div class="pie-wrap">
             <div class="pie-canvas-wrap">
                 <canvas id="pieChart" role="img"
@@ -245,7 +244,7 @@ new Chart(document.getElementById('freqChart'), {
     data: {
         labels: <?php echo json_encode($weeklyLabels); ?>,
         datasets: [{
-            label: 'Workouts',
+            label: <?php echo json_encode(t('chart_label_workouts')); ?>,
             data: <?php echo json_encode($weeklyCounts); ?>,
             backgroundColor: '#7f77dd',
             borderRadius: 4,
@@ -270,7 +269,7 @@ new Chart(document.getElementById('weightChart'), {
     data: {
         labels: <?php echo json_encode($weightLabels); ?>,
         datasets: [{
-            label: 'Weight (kg)',
+            label: <?php echo json_encode(t('chart_label_weight_kg')); ?>,
             data: <?php echo json_encode($weightData); ?>,
             borderColor: '#EF9F27',
             backgroundColor: 'rgba(239,159,39,0.08)',

@@ -17,7 +17,7 @@ $user = currentUser();
 
     <div class="nav-links">
         <a href="/fitquest/"                  class="nav-link"><?php echo t('nav_home'); ?></a>
-        <a href="/fitquest/workout/"          class="nav-link"><?php echo t('nav_history'); ?></a>
+        <a href="/fitquest/workout/history.php" class="nav-link"><?php echo t('nav_history'); ?></a>
         <a href="/fitquest/ai/report.php"     class="nav-link"><?php echo t('nav_report'); ?></a>
         <a href="/fitquest/ai/story.php"      class="nav-link"><?php echo t('nav_story'); ?></a>
 

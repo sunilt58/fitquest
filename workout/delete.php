@@ -10,5 +10,5 @@ if (isset($_GET['id'])) {
     $stmt->execute([':id' => $id, ':uid' => $uid]);
 }
 
-header('Location: /fitquest/workout/?deleted=1');
+header('Location: /fitquest/workout/history.php?deleted=1');
 exit;
